@@ -1,0 +1,261 @@
+AI INTEGRATION REFERENCE - For Future Use
+==========================================
+
+This file contains detailed examples of how to integrate with various AI services.
+The main app now uses Hugging Face's free inference API.
+
+OPENAI GPT-4 INTEGRATION
+========================
+```javascript
+async callOpenAI(prompt) {
+    try {
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${this.apiKeys.openai}`
+            },
+            body: JSON.stringify({
+                model: 'gpt-4',
+                messages: [
+                    {
+                        role: 'system',
+                        content: 'You are a creative design assistant that generates mood boards. Always respond with valid JSON only.'
+                    },
+                    {
+                        role: 'user',
+                        content: `Based on the concept "${prompt}", provide a JSON object with:
+                        - A color palette (4 hex codes that work well together)
+                        - A suitable Google Font name
+                        - Three design keywords
+                        - An inspirational quote
+                        
+                        Return only valid JSON.`
+                    }
+                ],
+                max_tokens: 500,
+                temperature: 0.7
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error.message);
+        }
+
+        const aiResponse = data.choices[0].message.content;
+        return this.parseAIResponse(aiResponse);
+
+    } catch (error) {
+        console.error('OpenAI API Error:', error);
+        throw error;
+    }
+}
+```
+
+GOOGLE GEMINI INTEGRATION
+=========================
+```javascript
+async callGemini(prompt) {
+    try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${this.apiKeys.gemini}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                contents: [{
+                    parts: [{
+                        text: `Generate a mood board for the concept "${prompt}". 
+                        Provide a JSON response with:
+                        - colors: array of 4 hex color codes
+                        - font: a Google Font name
+                        - keywords: array of 3 design terms
+                        - quote: an inspirational quote
+                        
+                        Format as valid JSON only.`
+                    }]
+                }],
+                generationConfig: {
+                    maxOutputTokens: 500,
+                    temperature: 0.7
+                }
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error.message);
+        }
+
+        const aiResponse = data.candidates[0].content.parts[0].text;
+        return this.parseAIResponse(aiResponse);
+
+    } catch (error) {
+        console.error('Gemini API Error:', error);
+        throw error;
+    }
+}
+```
+
+LOCAL AI MODEL (OLLAMA)
+=======================
+```javascript
+async callLocalAI(prompt) {
+    try {
+        const response = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: 'llama2',
+                prompt: `Based on the concept "${prompt}", provide a JSON object with:
+                - A color palette (4 hex codes that work well together)
+                - A suitable Google Font name
+                - Three design keywords
+                - An inspirational quote
+                
+                Return only valid JSON.`,
+                stream: false
+            })
+        });
+
+        const data = await response.json();
+        return this.parseAIResponse(data.response);
+
+    } catch (error) {
+        console.error('Local AI Error:', error);
+        throw error;
+    }
+}
+```
+
+HUGGING FACE INFERENCE API (PAID)
+=================================
+```javascript
+async callHuggingFace(prompt) {
+    try {
+        const response = await fetch('https://api-inference.huggingface.co/models/gpt2', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${this.apiKeys.huggingface}`
+            },
+            body: JSON.stringify({
+                inputs: `Based on the concept "${prompt}", provide a JSON object with:
+                - A color palette (4 hex codes that work well together)
+                - A suitable Google Font name
+                - Three design keywords
+                - An inspirational quote
+                
+                Return only valid JSON.`,
+                parameters: {
+                    max_length: 200,
+                    temperature: 0.7
+                }
+            })
+        });
+
+        const data = await response.json();
+        return this.parseAIResponse(data[0].generated_text);
+
+    } catch (error) {
+        console.error('Hugging Face API Error:', error);
+        throw error;
+    }
+}
+```
+
+RESPONSE PARSING UTILITY
+========================
+```javascript
+parseAIResponse(aiResponse) {
+    try {
+        // Try to extract JSON from the response
+        const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            
+            // Validate the response structure
+            if (this.validateAIResponse(parsed)) {
+                return parsed;
+            }
+        }
+
+        // If no valid JSON found, throw error
+        throw new Error('Invalid AI response format');
+
+    } catch (error) {
+        console.error('Failed to parse AI response:', error);
+        
+        // Return a fallback response
+        return {
+            colors: ['#6366f1', '#8b5cf6', '#06b6d4', '#ecf0f1'],
+            font: 'Inter',
+            keywords: ['Modern', 'Clean', 'Professional'],
+            quote: 'Design is the silent ambassador of your brand.'
+        };
+    }
+}
+
+validateAIResponse(response) {
+    const required = ['colors', 'font', 'keywords', 'quote'];
+    return required.every(key => 
+        response[key] && 
+        (Array.isArray(response[key]) || typeof response[key] === 'string')
+    );
+}
+```
+
+ENVIRONMENT VARIABLES SETUP
+===========================
+```javascript
+const ENV_CONFIG = {
+    // Set these in your environment or .env file
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY || 'your-openai-key',
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY || 'your-gemini-key',
+    HUGGINGFACE_API_KEY: process.env.HUGGINGFACE_API_KEY || 'your-huggingface-key'
+};
+```
+
+USAGE EXAMPLE IN MAIN CLASS
+===========================
+```javascript
+class MoodBoardGenerator {
+    constructor() {
+        this.aiIntegration = new AIIntegrationExamples();
+        // ... other initialization
+    }
+
+    async callAIApi(prompt) {
+        try {
+            // Try OpenAI first
+            return await this.aiIntegration.callOpenAI(prompt);
+        } catch (error) {
+            console.warn('OpenAI failed, trying Gemini...');
+            
+            try {
+                // Fallback to Gemini
+                return await this.aiIntegration.callGemini(prompt);
+            } catch (error) {
+                console.warn('Gemini failed, using fallback...');
+                
+                // Final fallback to predefined responses
+                return await this.aiIntegration.callFallback(prompt);
+            }
+        }
+    }
+}
+```
+
+NOTES:
+======
+- OpenAI and Google Gemini require API keys and may have costs
+- Hugging Face has both free and paid tiers
+- Local AI (Ollama) requires installing models locally
+- Always implement proper error handling and fallbacks
+- Consider rate limits and API quotas
+- Test thoroughly before deploying to production 

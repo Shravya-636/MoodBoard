@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mood Board Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="title">AI Mood Board Generator</h1>
+            <p class="subtitle">Transform your ideas into beautiful visual inspiration</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="input-section">
+            <div class="input-container">
+                <input 
+                    type="text" 
+                    id="promptInput" 
+                    class="prompt-input" 
+                    placeholder="Describe your mood or concept (e.g., 'A tranquil forest in the fog', 'Vibrant retro-future city')"
+                    maxlength="100"
+                >
+                <button id="generateBtn" class="generate-btn">
+                    <span class="btn-text">Generate Mood Board</span>
+                    <div class="loading-spinner" id="loadingSpinner"></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Mood Board Display -->
+        <section class="mood-board-section" id="moodBoardSection">
+            <div class="mood-board" id="moodBoard">
+                <!-- Color Palette -->
+                <div class="color-palette" id="colorPalette">
+                    <h3 class="palette-title">Color Palette</h3>
+                    <div class="colors-grid" id="colorsGrid"></div>
+                </div>
+
+                <!-- Typography -->
+                <div class="typography-section" id="typographySection">
+                    <h3 class="typography-title">Typography</h3>
+                    <div class="font-preview" id="fontPreview">
+                        <p class="sample-text" id="sampleText">You are Amazing. Have a Great Day!</p>
+                        <p class="font-name" id="fontName">Font Name</p>
+                    </div>
+                </div>
+
+                <!-- Keywords -->
+                <div class="keywords-section" id="keywordsSection">
+                    <h3 class="keywords-title">Design Keywords</h3>
+                    <div class="keywords-grid" id="keywordsGrid"></div>
+                </div>
+
+                <!-- Inspiration Quote -->
+                <div class="inspiration-section" id="inspirationSection">
+                    <h3 class="inspiration-title">Inspiration</h3>
+                    <blockquote class="inspiration-quote" id="inspirationQuote">
+                        "Design is not just what it looks like and feels like. Design is how it works."
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="loading-spinner-large"></div>
+                <p>Generating your mood board...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="ai-integration-example.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 

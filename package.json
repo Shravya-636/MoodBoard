@@ -1,0 +1,47 @@
+{
+  "name": "ai-mood-board-generator",
+  "version": "1.0.0",
+  "description": "A beautiful, interactive web application that uses AI to generate personalized mood boards based on creative concepts and ideas.",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "serve": "python -m http.server 8000",
+    "build": "echo 'No build process needed - this is a static web application'",
+    "test": "echo 'No tests specified'",
+    "lint": "echo 'No linting configured'"
+  },
+  "keywords": [
+    "ai",
+    "mood-board",
+    "design",
+    "color-palette",
+    "typography",
+    "web-app",
+    "creative",
+    "inspiration",
+    "javascript",
+    "css",
+    "html"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/ai-mood-board-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/ai-mood-board-generator/issues"
+  },
+  "homepage": "https://github.com/yourusername/ai-mood-board-generator#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {},
+  "dependencies": {},
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+} 
